@@ -11,7 +11,8 @@
 # release. Runs on a pushed tag, or by hand for an existing tag.
 #
 # Linux: fully static in Alpine (asciiverse/build-static.sh). macOS: Apple
-# silicon, linking nothing outside the system (asciiverse/build-macos.sh).
+# silicon and Intel, each built natively on its own runner, linking nothing
+# outside the system (asciiverse/build-macos.sh).
 # No Windows build: TinyFugue is a Unix program.
 
 name: release
@@ -75,7 +76,15 @@ jobs:
           path: dist/*
 
   macos:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # native builds on each: build-macos.sh links Homebrew's static
+          # libraries, which are for the runner's own architecture
+          - { target: aarch64-apple-darwin, runner: macos-15 }
+          - { target: x86_64-apple-darwin, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
@@ -90,11 +99,11 @@ jobs:
         run: |
           mkdir -p stage dist
           cp -r build/tf build/tf-lib asciiverse/tinyfugue COPYING README stage/
-          tar -czf "dist/$ID-aarch64-apple-darwin.tar.gz" -C stage .
+          tar -czf "dist/$ID-${{ matrix.target }}.tar.gz" -C stage .
 
       - uses: actions/upload-artifact@v4
         with:
-          name: aarch64-apple-darwin
+          name: ${{ matrix.target }}
           path: dist/*
 
   release:

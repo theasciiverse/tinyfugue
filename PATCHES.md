@@ -39,7 +39,12 @@ for GCC 14. Tagged `debian/5.0b8-14`.
   `tinyfugue-asciiverse`, installing /usr/bin/tf and /usr/share/tf-lib.
 - `.github/workflows/release.yml`: builds all of it on a tag.
 
+## macOS on Intel
+
+- Built since v5.0b8-av.2 on `macos-15-intel`, natively, by the same
+  `asciiverse/build-macos.sh`: Homebrew's static libraries there are the
+  Intel ones the arm64 runner lacked.
+
 ## Not built
 
 - Windows: TinyFugue is a Unix program.
-- Intel Macs: needs Homebrew's Intel libraries on the build runner.
